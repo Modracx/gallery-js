@@ -4,7 +4,7 @@
  * Licensed under the MIT License – https://opensource.org/licenses/MIT
  */
 import { create, clear, autoInit } from "./index.js";
-import { getGallery } from "./gallery.js";
+import { getGallery, openItems } from "./gallery.js";
 
 /** Methods that read from the first element instead of iterating the set. */
 const READERS = {
@@ -21,6 +21,10 @@ const READERS = {
     const c = getGallery(el);
     return c ? c.isOpen : false;
   },
+  isPlaying: (el) => {
+    const c = getGallery(el);
+    return c ? c.isPlaying : false;
+  },
 };
 
 /** Methods forwarded to the controller on every matched element. */
@@ -31,6 +35,13 @@ const ACTIONS = {
   prev: (c) => c.prev(),
   goTo: (c, a) => c.goTo(a),
   update: (c) => c.update(),
+  play: (c) => c.play(),
+  pause: (c) => c.pause(),
+  zoomIn: (c) => c.zoomIn(),
+  zoomOut: (c) => c.zoomOut(),
+  filter: (c, a) => c.filter(a),
+  add: (c, a) => c.add(a),
+  loadMore: (c) => c.loadMore(),
 };
 
 /**
@@ -75,7 +86,7 @@ export function registerGalleryPlugin($) {
   };
 
   // Also exposed as a plain object for callers that skip the plugin wrapper.
-  $.Gallery = { create, clear, get: getGallery, autoInit };
+  $.Gallery = { create, open: openItems, clear, get: getGallery, autoInit };
 
   return $;
 }

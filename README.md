@@ -4,7 +4,7 @@ Image gallery for the web — a responsive thumbnail grid or masonry, plus an
 accessible lightbox with zoom, pan, swipe, keyboard control and focus
 trapping. Zero dependencies.
 
-Three ways to use it, one engine behind all three.
+Three separate versions: vanilla JS, jQuery and an npm package.
 
 ---
 
@@ -12,14 +12,14 @@ Three ways to use it, one engine behind all three.
 
 | Path | What it is |
 | --- | --- |
-| `gallery-js/` | The npm package — ES modules, TypeScript types, demos. The source of truth. |
-| `vanilla/` | Standalone `<script>` build. Attaches `window.Gallery`. |
-| `jquery/` | Standalone `<script>` build. Registers `$.fn.Gallery`. |
-| `build.mjs` | Generates both standalone builds from `gallery-js/src`. |
+| `gallery-js/` | The npm package — ES modules, TypeScript types. |
+| `vanilla/` | Standalone `<script>` file. Attaches `window.Gallery`. |
+| `jquery/` | Standalone `<script>` file. Registers `$.fn.Gallery`. |
+| `demo/` | Interactive demo page. Runs from `gallery-js/src`. |
 | `img/` | Placeholder images used by the test runners. |
 
-The two standalone builds are **generated** — edit `gallery-js/src` and run
-`node build.mjs`, never edit them by hand.
+The three versions are independent: each folder works on its own, with no build
+step. A change to one has to be made in the others by hand.
 
 ---
 
@@ -95,14 +95,22 @@ Gallery.create(el, {
   itemSelector: "a, [data-gallery-item]",
   lightbox: true,
   observeMutations: true,
+  group: null,           // same name = one shared viewer
+  hash: false,           // #photo=3 in the URL
+  filter: null,          // start with one data-category
+  filterControls: null,  // element holding [data-gallery-filter] buttons
+  loadMore: null,        // ({ page }) => more items
+  loadMoreOn: "scroll",  // or "manual"
 
   // layout
-  layout: "grid",        // "grid" | "masonry" | "none"
+  layout: "grid",        // "grid" | "masonry" | "justified" | "none"
   columns: "auto",       // or a number
   minColumnWidth: 200,
   gap: 12,
   aspectRatio: null,     // 1 for squares, 16/9 for widescreen
   radius: 6,
+  masonryOrder: "column", // "row" reads across
+  rowHeight: 220,        // for "justified"
 
   // lightbox
   loop: true,
@@ -112,10 +120,21 @@ Gallery.create(el, {
   thumbnails: false,
   closeOnBackdrop: true,
   speed: 200,
+  backdrop: null,        // any CSS colour
   zoom: true,
+  zoomButtons: true,
   zoomScale: 2.5,
   maxZoom: 6,
   preload: 1,
+  transition: "fade",    // "zoom" grows out of the thumbnail
+  slideshow: false,      // ms per picture
+  autoplay: false,
+  fullscreen: false,
+  download: false,
+  share: false,
+  buttons: [],           // your own toolbar buttons
+  direction: "auto",     // "ltr" | "rtl"
+  labels: {},            // every piece of text
 });
 ```
 
@@ -127,23 +146,29 @@ Gallery.create(el, {
 const g = Gallery.create(el);
 
 g.open(2); g.close(); g.next(); g.prev(); g.goTo(0);
+g.play(); g.pause(); g.zoomIn(); g.zoomOut();
+g.filter("sea"); g.add(items); g.loadMore();
 g.update();      // re-scan after changing thumbnails
 g.destroy();     // restores the original DOM exactly
 
 g.items; g.length; g.isOpen; g.index; g.lightbox;
 
 g.on("change", ({ index, item }) => { /* ... */ });
+
+// The viewer alone, from data
+Gallery.open(["1.jpg", { src: "clip.mp4", caption: "Tide" }]);
 ```
 
-Full API, layout notes and the accessibility details are in
+Videos, filtering, theming, translation, the full API and the accessibility
+details are in
 [`gallery-js/README.md`](gallery-js/README.md).
 
 ---
 
 ## In the viewer
 
-`←` `→` navigate, `Home`/`End` jump to the ends, `Escape` closes.
-Double-click or wheel zooms toward the pointer, dragging pans while zoomed,
+`←` `→` navigate, `Home`/`End` jump to the ends, `+` `-` `0` zoom, `Escape` closes.
+Clicking, double-clicking or the wheel zooms toward the pointer, dragging pans while zoomed,
 pinch zooms on touch, swiping left/right navigates and swiping down dismisses.
 
 ---
@@ -154,10 +179,9 @@ pinch zooms on touch, swiping left/right navigates and swiping down dismisses.
 python3 -m http.server 8000
 ```
 
-- `vanilla/index-vanilla-js-test.html` — standalone build
-- `jquery/index-jquery-test.html` — standalone build
-- `gallery-js/demo/vanilla.html` — ES modules, straight from `src/`
-- `gallery-js/demo/jquery.html` — ES modules, plugin entry point
+- `demo/` — interactive demo: change options live and copy the code
+- `vanilla/index-vanilla-js-test.html` — standalone file
+- `jquery/index-jquery-test.html` — standalone file
 
 ---
 
@@ -170,14 +194,6 @@ scrollbar-width compensation. A polite live region announces "Image 3 of 12"
 plus the caption, since swapping an `<img>` source is otherwise silent to a
 screen reader. Non-link triggers get `tabindex` and `role="button"` and respond
 to Enter and Space.
-
----
-
-## Building
-
-```bash
-node build.mjs
-```
 
 ---
 
