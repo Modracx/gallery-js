@@ -8,6 +8,7 @@ import {
   clearGallery,
   getGallery,
   galleryDefaults,
+  openItems,
 } from "./gallery.js";
 import { applyGrid, gridDefaults } from "./grid.js";
 import { createLightbox, lightboxDefaults } from "./lightbox.js";
@@ -15,6 +16,7 @@ import { AUTO_SELECTOR, autoTargets, readGalleryOptions } from "./autoinit.js";
 import { prefersReducedMotion } from "./core.js";
 
 export {
+  openItems as open,
   createGallery,
   clearGallery,
   getGallery,
@@ -59,6 +61,7 @@ export function autoInit(root) {
 
 const Gallery = {
   create,
+  open: openItems,
   clear,
   get: getGallery,
   autoInit,

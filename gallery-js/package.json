@@ -1,6 +1,6 @@
 {
   "name": "@modracx/gallery-js",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lightweight image gallery for web pages \u2014 responsive thumbnail grid or masonry, plus an accessible lightbox with zoom, swipe, keyboard and focus trapping. Zero dependencies.",
   "type": "module",
   "sideEffects": [

@@ -8,7 +8,7 @@
 export const AUTO_SELECTOR = "[data-gallery]";
 
 /** Our own markers, which must never be read back as options. */
-const RESERVED = ["gallery", "galleryItem", "galleryIndex", "galleryLightbox"];
+const RESERVED = ["gallery", "galleryItem", "galleryIndex", "galleryLightbox", "galleryType", "galleryJustified"];
 
 /** "3" -> 3, "false" -> false, "" -> true, JSON -> object, "auto" -> "auto". */
 function coerce(raw) {
